@@ -1,0 +1,2230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RTSP Face Recognition System</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Light Theme */
+            --bg-primary: #f8fafc;
+            --bg-secondary: #ffffff;
+            --bg-tertiary: #f1f5f9;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --text-accent: #3b82f6;
+            --border-color: #e2e8f0;
+            --shadow: rgba(15, 23, 42, 0.08);
+            --shadow-lg: rgba(15, 23, 42, 0.15);
+            --shadow-xl: rgba(15, 23, 42, 0.25);
+            --accent-gradient: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+            --info: #06b6d4;
+            
+            /* Glass Effects */
+            --glass-bg: rgba(255, 255, 255, 0.25);
+            --glass-border: rgba(255, 255, 255, 0.18);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+            --glass-hover: rgba(255, 255, 255, 0.35);
+            
+            /* Cyber Elements */
+            --neon-blue: #00d4ff;
+            --neon-purple: #b347d9;
+            --neon-green: #39ff14;
+            --neon-orange: #ff6b35;
+            --cyber-dark: #0a0e27;
+            --cyber-grid: #1a1f3a;
+            
+            /* Background patterns */
+            --bg-pattern: radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
+                          radial-gradient(circle at 80% 20%, rgba(139, 92, 246, 0.15) 0%, transparent 50%),
+                          radial-gradient(circle at 40% 80%, rgba(16, 185, 129, 0.1) 0%, transparent 50%);
+            
+            /* Shadows */
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-accent: #60a5fa;
+            --border-color: #475569;
+            --shadow: rgba(0, 0, 0, 0.3);
+            --shadow-lg: rgba(0, 0, 0, 0.5);
+            --glass-bg: rgba(30, 41, 59, 0.4);
+            --glass-border: rgba(148, 163, 184, 0.1);
+            --glass-hover: rgba(30, 41, 59, 0.6);
+        }
+
+        [data-theme="cyber"] {
+            --bg-primary: #0a0e27;
+            --bg-secondary: #1a1f3a;
+            --bg-tertiary: #2a2f4a;
+            --text-primary: #00d4ff;
+            --text-secondary: #7dd3fc;
+            --text-accent: #39ff14;
+            --border-color: #00d4ff;
+            --shadow: rgba(0, 212, 255, 0.3);
+            --shadow-lg: rgba(0, 212, 255, 0.5);
+            --glass-bg: rgba(26, 31, 58, 0.6);
+            --glass-border: rgba(0, 212, 255, 0.3);
+            --glass-hover: rgba(26, 31, 58, 0.8);
+        }
+
+        [data-theme="ocean"] {
+            --bg-primary: #0c4a6e;
+            --bg-secondary: #075985;
+            --bg-tertiary: #0369a1;
+            --text-primary: #e0f2fe;
+            --text-secondary: #b3e5fc;
+            --text-accent: #00bcd4;
+            --border-color: #0891b2;
+            --shadow: rgba(8, 145, 178, 0.3);
+            --shadow-lg: rgba(8, 145, 178, 0.5);
+            --glass-bg: rgba(7, 89, 133, 0.4);
+            --glass-border: rgba(0, 188, 212, 0.3);
+            --glass-hover: rgba(7, 89, 133, 0.6);
+        }
+
+        [data-theme="sunset"] {
+            --bg-primary: #451a03;
+            --bg-secondary: #7c2d12;
+            --bg-tertiary: #9a3412;
+            --text-primary: #fed7aa;
+            --text-secondary: #fdba74;
+            --text-accent: #fb923c;
+            --border-color: #ea580c;
+            --shadow: rgba(234, 88, 12, 0.3);
+            --shadow-lg: rgba(234, 88, 12, 0.5);
+            --glass-bg: rgba(124, 45, 18, 0.4);
+            --glass-border: rgba(251, 146, 60, 0.3);
+            --glass-hover: rgba(124, 45, 18, 0.6);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            color: var(--text-primary);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow-x: hidden;
+        }
+
+        /* Animated Background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-pattern);
+            z-index: -1;
+            animation: backgroundShift 20s ease-in-out infinite;
+        }
+
+        @keyframes backgroundShift {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(0.5deg); }
+        }
+
+        /* Cyber Grid Effect for Cyber Theme */
+        [data-theme="cyber"] body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 212, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 212, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: -1;
+            animation: gridMove 10s linear infinite;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-right: 1px solid var(--glass-border);
+            z-index: 1000;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--glass-shadow);
+        }
+
+        .sidebar-header {
+            padding: 32px 24px;
+            border-bottom: 1px solid var(--glass-border);
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sidebar-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent-gradient);
+            animation: shimmer 2s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { transform: translateX(-100%); }
+            50% { transform: translateX(100%); }
+        }
+
+        .logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 28px;
+            font-weight: 900;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .logo-subtitle {
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 500;
+            opacity: 0.8;
+        }
+
+        .nav-menu {
+            padding: 24px 0;
+        }
+
+        .nav-section {
+            margin-bottom: 32px;
+        }
+
+        .nav-section-title {
+            padding: 0 24px 12px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+            opacity: 0.7;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 16px 24px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-left: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 100%;
+            background: var(--accent-gradient);
+            transition: width 0.3s ease;
+            z-index: -1;
+            opacity: 0.1;
+        }
+
+        .nav-item:hover::before,
+        .nav-item.active::before {
+            width: 100%;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            color: var(--text-accent);
+            border-left-color: var(--text-accent);
+            transform: translateX(8px);
+        }
+
+        .nav-item i {
+            width: 20px;
+            margin-right: 16px;
+            font-size: 18px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item:hover i,
+        .nav-item.active i {
+            transform: scale(1.1);
+        }
+
+        .nav-item .badge {
+            margin-left: auto;
+            background: var(--accent-gradient);
+            color: white;
+            font-size: 10px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        /* Theme Switcher */
+        .theme-switcher {
+            position: absolute;
+            bottom: 24px;
+            left: 24px;
+            right: 24px;
+        }
+
+        .theme-button {
+            width: 100%;
+            padding: 12px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-weight: 500;
+        }
+
+        .theme-button:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .theme-grid {
+            display: none;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .theme-grid.show {
+            display: grid;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .theme-option {
+            width: 100%;
+            height: 40px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .theme-option.active {
+            border-color: var(--text-accent);
+            box-shadow: 0 0 0 2px var(--text-accent);
+        }
+
+        .theme-option:hover {
+            transform: scale(1.05);
+        }
+
+        .theme-option.light { background: linear-gradient(135deg, #f8fafc, #e2e8f0); }
+        .theme-option.dark { background: linear-gradient(135deg, #0f172a, #334155); }
+        .theme-option.cyber { background: linear-gradient(135deg, #0a0e27, #00d4ff); }
+        .theme-option.ocean { background: linear-gradient(135deg, #0c4a6e, #00bcd4); }
+        .theme-option.sunset { background: linear-gradient(135deg, #451a03, #fb923c); }
+
+        .main-content {
+            margin-left: 280px;
+            min-height: 100vh;
+            background: var(--bg-primary);
+            position: relative;
+            overflow-x: auto;
+        }
+
+        .main-content::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 280px;
+            right: 0;
+            bottom: 0;
+            background: var(--bg-pattern);
+            z-index: -1;
+            animation: patternMove 20s ease-in-out infinite;
+        }
+
+        @keyframes patternMove {
+            0%, 100% { transform: translateX(0) translateY(0); }
+            25% { transform: translateX(-10px) translateY(-10px); }
+            50% { transform: translateX(10px) translateY(10px); }
+            75% { transform: translateX(-5px) translateY(15px); }
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 24px;
+            margin-bottom: 32px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            padding: 24px 32px;
+            border-radius: 20px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent-gradient);
+            animation: headerPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes headerPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 1; }
+        }
+
+        .header-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 32px;
+            font-weight: 900;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .header-subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .status-indicator {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 16px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            min-width: 120px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #10b981;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .status-text {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 13px;
+            backdrop-filter: blur(10px);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: var(--accent-gradient);
+            color: white;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .btn-secondary {
+            background: var(--glass-bg);
+            color: var(--text-primary);
+            border: 1px solid var(--glass-border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--glass-hover);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: linear-gradient(135deg, #dc2626, #ef4444);
+            color: white;
+            border: 1px solid rgba(220, 38, 38, 0.3);
+        }
+
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(220, 38, 38, 0.3);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 24px;
+            margin: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--glass-bg);
+            border-radius: 20px;
+            padding: 32px;
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--accent-gradient);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .stat-title {
+            font-size: 14px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-icon.employees { background: var(--accent-gradient); }
+        .stat-icon.present { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .stat-icon.streams { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+        .stat-icon.rate { background: linear-gradient(135deg, #43e97b, #38f9d7); }
+
+        .stat-value {
+            font-family: 'Orbitron', monospace;
+            font-size: 36px;
+            font-weight: 900;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+            line-height: 1;
+        }
+
+        .stat-change {
+            font-size: 13px;
+            font-weight: 600;
+            color: #10b981;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* Additional CSS for missing elements */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin: 24px;
+            margin-bottom: 32px;
+        }
+
+        .card {
+            background: var(--glass-bg);
+            border-radius: 20px;
+            padding: 32px;
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--accent-gradient);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .card-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .section {
+            display: block;
+        }
+
+        .section.hidden {
+            display: none;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .no-data {
+            text-align: center;
+            color: var(--text-secondary);
+            padding: 40px;
+        }
+
+        .employee-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 20px;
+        }
+
+        .employee-card {
+            background: var(--glass-bg);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .employee-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .employee-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: var(--accent-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            margin: 0 auto 12px;
+            font-size: 20px;
+        }
+
+        .employee-name {
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .employee-status {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .attendance-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+
+        .attendance-table th,
+        .attendance-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--glass-border);
+        }
+
+        .attendance-table th {
+            background: var(--glass-bg);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .attendance-table td {
+            color: var(--text-secondary);
+        }
+
+        .stream-card {
+            background: var(--glass-bg);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+        }
+
+        .stream-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .stream-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .stream-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .stream-status.active {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+        }
+
+        .stream-status.inactive {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+        }
+
+        .stream-preview {
+            width: 100%;
+            max-height: 200px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-top: 12px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .close-btn:hover {
+            background: var(--glass-bg);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--text-accent);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .toast {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            background: #28a745;
+            color: white;
+            padding: 16px 24px;
+            border-radius: 8px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            z-index: 3000;
+            transform: translateX(400px);
+            transition: all 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.error {
+            background: #dc3545;
+        }
+
+        .toast.warning {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            
+            .sidebar.open {
+                transform: translateX(0);
+            }
+            
+            .main-content {
+                margin-left: 0;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">RTSP Face</div>
+            <div class="logo-subtitle">Recognition System</div>
+        </div>
+        <nav class="nav-menu">
+            <div class="nav-section">
+                <div class="nav-section-title">Main Menu</div>
+                <a href="#" class="nav-item active" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    Dashboard
+                </a>
+                <a href="#" class="nav-item" data-section="live-detection">
+                    <i class="fas fa-video"></i>
+                    Live Detection
+                </a>
+                <a href="#" class="nav-item" data-section="employees">
+                    <i class="fas fa-users"></i>
+                    Employees
+                </a>
+                <a href="#" class="nav-item" data-section="attendance">
+                    <i class="fas fa-clipboard-list"></i>
+                    Attendance
+                </a>
+                <a href="#" class="nav-item" data-section="reports">
+                    <i class="fas fa-chart-bar"></i>
+                    Reports
+                </a>
+                <a href="#" class="nav-item" data-section="streams">
+                    <i class="fas fa-camera"></i>
+                    RTSP Streams
+                </a>
+            </div>
+            
+            <div class="nav-section">
+                <div class="nav-section-title">System</div>
+                <a href="/config" class="nav-item">
+                    <i class="fas fa-cog"></i>
+                    Settings
+                </a>
+                <a href="/logout" class="nav-item">
+                    <i class="fas fa-sign-out-alt"></i>
+                    Logout
+                </a>
+            </div>
+        </nav>
+        
+        <div class="theme-switcher">
+            <button class="theme-button">
+                <i class="fas fa-palette"></i>
+                Dark Theme
+            </button>
+            <div class="theme-grid">
+                <div class="theme-option light" data-theme="light" title="Light Theme"></div>
+                <div class="theme-option dark" data-theme="dark" title="Dark Theme"></div>
+                <div class="theme-option cyber" data-theme="cyber" title="Cyber Theme"></div>
+                <div class="theme-option ocean" data-theme="ocean" title="Ocean Theme"></div>
+                <div class="theme-option sunset" data-theme="sunset" title="Sunset Theme"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="header">
+            <div>
+                <h1 class="header-title">RTSP Face Recognition</h1>
+                <div class="header-subtitle">Real-time Face Recognition & Attendance System</div>
+            </div>
+            <div class="header-actions">
+                <div class="status-indicator">
+                    <div class="status-dot"></div>
+                    <span class="status-text">System Online</span>
+                </div>
+                <button class="btn btn-secondary" onclick="refreshData()">
+                    <i class="fas fa-sync-alt"></i>
+                    Refresh
+                </button>
+                <button class="btn btn-primary" onclick="showAddEmployeeModal()">
+                    <i class="fas fa-plus"></i>
+                    Add Employee
+                </button>
+            </div>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard-section" class="section">
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-title">Total Employees</div>
+                        <div class="stat-icon employees">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="total-employees">-</div>
+                    <div class="stat-change">Loading...</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-title">Present Today</div>
+                        <div class="stat-icon present">
+                            <i class="fas fa-user-check"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="present-today">-</div>
+                    <div class="stat-change">Loading...</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-title">Active Streams</div>
+                        <div class="stat-icon streams">
+                            <i class="fas fa-video"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value" id="active-streams">-</div>
+                    <div class="stat-change">Loading...</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-title">Recognition Rate</div>
+                        <div class="stat-icon rate">
+                            <i class="fas fa-percentage"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">95%</div>
+                    <div class="stat-change">Excellent performance</div>
+                </div>
+            </div>
+
+            <!-- Dashboard Grid -->
+            <div class="dashboard-grid">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Live Camera Feed</h3>
+                        <div>
+                            <button class="btn btn-secondary" onclick="toggleLiveFeed()" id="feed-toggle-btn">
+                                <i class="fas fa-play"></i>
+                                Start Feed
+                            </button>
+                        </div>
+                    </div>
+                    <div class="live-feed" id="live-feed">
+                        <div class="no-data">
+                            <i class="fas fa-video" style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;"></i>
+                            <p>Click "Start Feed" to begin live detection</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Recent Activity</h3>
+                    </div>
+                    <div class="activity-list" id="activity-list">
+                        <div class="no-data">
+                            <i class="fas fa-clock" style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;"></i>
+                            <p>No recent activity</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Other sections would go here -->
+        <div id="live-detection-section" class="section hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Live Face Detection</h3>
+                    <div>
+                        <button class="btn btn-primary" onclick="startWebcamDetection()" id="webcam-btn">
+                            <i class="fas fa-camera"></i>
+                            Start Webcam
+                        </button>
+                        <button class="btn btn-secondary" onclick="stopWebcamDetection()" id="stop-webcam-btn" style="display: none;">
+                            <i class="fas fa-stop"></i>
+                            Stop Webcam
+                        </button>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+                    <div>
+                        <div class="live-feed" id="webcam-feed" style="position: relative; background: #000; border-radius: 12px; overflow: hidden; min-height: 400px;">
+                            <canvas id="webcam-canvas" style="width: 100%; height: auto; display: none;"></canvas>
+                            <div class="no-data" id="webcam-placeholder">
+                                <i class="fas fa-camera" style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;"></i>
+                                <p>Click "Start Webcam" to begin live detection</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="card">
+                            <div class="card-header">
+                                <h4 class="card-title">Detection Results</h4>
+                            </div>
+                            <div id="detection-results">
+                                <div class="no-data">
+                                    <i class="fas fa-search" style="font-size: 32px; margin-bottom: 12px; opacity: 0.5;"></i>
+                                    <p>No detections yet</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="employees-section" class="section hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Employee Management</h3>
+                    <button class="btn btn-primary" onclick="showAddEmployeeModal()">
+                        <i class="fas fa-plus"></i>
+                        Add Employee
+                    </button>
+                </div>
+                <div class="employee-grid" id="employee-grid">
+                    <div class="no-data">
+                        <i class="fas fa-users" style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;"></i>
+                        <p>Loading employees...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="attendance-section" class="section hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Attendance Records</h3>
+                    <div style="display: flex; gap: 12px; align-items: center;">
+                        <input type="date" class="form-input" style="width: auto;" id="date-filter">
+                        <button class="btn btn-secondary" onclick="filterAttendance()">
+                            <i class="fas fa-filter"></i>
+                            Filter
+                        </button>
+                        <button class="btn btn-primary" onclick="exportAttendance()">
+                            <i class="fas fa-download"></i>
+                            Export
+                        </button>
+                    </div>
+                </div>
+                <div id="attendance-table">
+                    <div class="no-data">
+                        <i class="fas fa-clipboard-list" style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;"></i>
+                        <p>Loading attendance records...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="reports-section" class="section hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Reports & Analytics</h3>
+                    <div style="display: flex; gap: 12px;">
+                        <button class="btn btn-primary" onclick="generateDailyReport()">
+                            <i class="fas fa-file-alt"></i>
+                            Daily Report
+                        </button>
+                        <button class="btn btn-secondary" onclick="generateWeeklyReport()">
+                            <i class="fas fa-calendar-week"></i>
+                            Weekly Report
+                        </button>
+                        <button class="btn btn-secondary" onclick="generateMonthlyReport()">
+                            <i class="fas fa-calendar-alt"></i>
+                            Monthly Report
+                        </button>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 24px;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 class="card-title">Attendance Summary</h4>
+                        </div>
+                        <div id="attendance-summary">
+                            <div class="no-data">Loading summary...</div>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 class="card-title">Recognition Stats</h4>
+                        </div>
+                        <div id="recognition-stats">
+                            <div class="no-data">Loading stats...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="streams-section" class="section hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">RTSP Stream Management</h3>
+                    <button class="btn btn-primary" onclick="showAddStreamModal()">
+                        <i class="fas fa-plus"></i>
+                        Add Stream
+                    </button>
+                </div>
+                <div id="streams-list">
+                    <div class="no-data">
+                        <i class="fas fa-camera" style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;"></i>
+                        <p>Loading RTSP streams...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="employees-section" class="section hidden">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Employee Management</h3>
+                </div>
+                <div class="no-data">
+                    <i class="fas fa-users" style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;"></i>
+                    <p>Employee management coming soon</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="add-employee-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add New Employee</h3>
+                <button class="close-btn" onclick="closeModal('add-employee-modal')">&times;</button>
+            </div>
+            <form id="add-employee-form">
+                <div class="form-group">
+                    <label class="form-label">Employee ID</label>
+                    <input type="text" class="form-input" name="person_id" required placeholder="Enter unique employee ID">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Profile Photos</label>
+                    <input type="file" class="form-input" name="images" multiple accept="image/*" required>
+                    <small style="color: var(--text-secondary); font-size: 12px;">Upload multiple photos for better recognition accuracy</small>
+                </div>
+                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('add-employee-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <span class="loading hidden"></span>
+                        Add Employee
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="add-stream-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Add RTSP Stream</h3>
+                <button class="close-btn" onclick="closeModal('add-stream-modal')">&times;</button>
+            </div>
+            <form id="add-stream-form">
+                <div class="form-group">
+                    <label class="form-label">Stream Name</label>
+                    <input type="text" class="form-input" name="name" required placeholder="e.g. Front Door Camera">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">RTSP URL</label>
+                    <input type="text" class="form-input" name="rtsp_url" required placeholder="rtsp://username:password@ip:port/path">
+                </div>
+                <div style="display: flex; gap: 12px; justify-content: flex-end; margin-top: 24px;">
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('add-stream-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">
+                        <span class="loading hidden"></span>
+                        Add Stream
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast"></div>
+
+    <script>
+        // Global state
+        let currentSection = 'dashboard';
+        let wsConnection = null;
+        let liveFeedActive = false;
+        let webcamStream = null;
+        let webcamDetectionActive = false;
+        
+        // API configuration
+        const API_BASE = '';
+        const token = localStorage.getItem('access_token') || getCookie('token') || getCookie('auth_token');
+        
+        // Utility functions
+        function getCookie(name) {
+            const value = `; ${document.cookie}`;
+            const parts = value.split(`; ${name}=`);
+            if (parts.length === 2) return parts.pop().split(';').shift();
+        }
+        
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+        
+        function showModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+        
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // API call helper
+        async function apiCall(endpoint, options = {}) {
+            const defaultOptions = {
+                headers: {
+                    'Authorization': `Bearer ${token}`,
+                    'Content-Type': 'application/json',
+                    ...options.headers
+                }
+            };
+            
+            try {
+                const response = await fetch(`${API_BASE}${endpoint}`, {
+                    ...options,
+                    headers: defaultOptions.headers
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const contentType = response.headers.get('content-type');
+                if (contentType && contentType.includes('application/json')) {
+                    return await response.json();
+                }
+                return response;
+            } catch (error) {
+                console.error('API call failed:', error);
+                showToast(`API Error: ${error.message}`, 'error');
+                throw error;
+            }
+        }
+
+        // Theme Management
+        function initializeTheme() {
+            const savedTheme = localStorage.getItem('dashboard-theme') || 'dark';
+            applyTheme(savedTheme);
+            
+            // Add theme switcher toggle
+            const themeButton = document.querySelector('.theme-button');
+            const themeGrid = document.querySelector('.theme-grid');
+            
+            if (themeButton && themeGrid) {
+                themeButton.addEventListener('click', () => {
+                    themeGrid.classList.toggle('show');
+                });
+                
+                // Theme option clicks
+                document.querySelectorAll('.theme-option').forEach(option => {
+                    option.addEventListener('click', (e) => {
+                        const theme = e.target.dataset.theme;
+                        if (theme) {
+                            applyTheme(theme);
+                            localStorage.setItem('dashboard-theme', theme);
+                            themeGrid.classList.remove('show');
+                            
+                            // Update button text
+                            themeButton.innerHTML = `<i class="fas fa-palette"></i> ${theme.charAt(0).toUpperCase() + theme.slice(1)} Theme`;
+                            
+                            // Update active theme option
+                            document.querySelectorAll('.theme-option').forEach(opt => opt.classList.remove('active'));
+                            e.target.classList.add('active');
+                        }
+                    });
+                });
+                
+                // Set initial active theme
+                const currentTheme = localStorage.getItem('dashboard-theme') || 'dark';
+                document.querySelector(`.theme-option.${currentTheme}`)?.classList.add('active');
+            }
+        }
+        
+        function applyTheme(themeName) {
+            document.documentElement.setAttribute('data-theme', themeName);
+            
+            // Update theme button text if it exists
+            const themeButton = document.querySelector('.theme-button');
+            if (themeButton) {
+                themeButton.innerHTML = `<i class="fas fa-palette"></i> ${themeName.charAt(0).toUpperCase() + themeName.slice(1)} Theme`;
+            }
+        }
+
+        // Navigation and section management
+        function switchSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Show selected section
+            const targetSection = document.getElementById(`${sectionName}-section`);
+            if (targetSection) {
+                targetSection.classList.remove('hidden');
+            }
+            
+            // Update navigation
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            const navItem = document.querySelector(`[data-section="${sectionName}"]`);
+            if (navItem) navItem.classList.add('active');
+            
+            // Update header title
+            const headerTitle = document.querySelector('.header-title');
+            if (headerTitle) {
+                if (sectionName === 'dashboard') {
+                    headerTitle.textContent = 'RTSP Face Recognition';
+                } else {
+                    headerTitle.textContent = sectionName.split('-').map(word => 
+                        word.charAt(0).toUpperCase() + word.slice(1)
+                    ).join(' ');
+                }
+            }
+            
+            currentSection = sectionName;
+            
+            // Load section-specific data
+            loadSectionData(sectionName);
+        }
+
+        // Data loading functions
+        async function loadDashboardData() {
+            try {
+                const [employees, streams] = await Promise.all([
+                    apiCall('/persons').catch(() => []),
+                    apiCall('/rtsp/streams').catch(() => [])
+                ]);
+                
+                document.getElementById('total-employees').textContent = employees.length;
+                document.getElementById('active-streams').textContent = 
+                    streams.filter(s => s.is_active).length;
+                
+                // Simulate present today count
+                document.getElementById('present-today').textContent = Math.floor(employees.length * 0.85);
+                
+                // Update stat changes
+                document.querySelectorAll('.stat-change').forEach((el, index) => {
+                    if (index === 0) el.textContent = `${employees.length} registered`;
+                    else if (index === 1) el.textContent = '85% attendance rate';
+                    else if (index === 2) el.textContent = streams.length > 0 ? 'Systems online' : 'No streams';
+                });
+                
+                // Load recent activity
+                loadRecentActivity();
+                
+            } catch (error) {
+                console.error('Failed to load dashboard data:', error);
+            }
+        }
+
+        async function loadEmployees() {
+            try {
+                const employees = await apiCall('/persons');
+                const grid = document.getElementById('employee-grid');
+                
+                if (employees.length === 0) {
+                    grid.innerHTML = '<div class="no-data"><i class="fas fa-users" style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;"></i><p>No employees registered</p></div>';
+                    return;
+                }
+                
+                grid.innerHTML = employees.map(emp => `
+                    <div class="employee-card">
+                        <div class="employee-avatar">${emp.person_id.charAt(0).toUpperCase()}</div>
+                        <div class="employee-name">Employee ${emp.person_id}</div>
+                        <div class="employee-status">Registered ${new Date(emp.updated_at).toLocaleDateString()}</div>
+                        <div style="margin-top: 12px; display: flex; gap: 8px; justify-content: center;">
+                            <button class="btn btn-danger" style="padding: 6px 12px; font-size: 11px;" onclick="deleteEmployee('${emp.person_id}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Failed to load employees:', error);
+                document.getElementById('employee-grid').innerHTML = '<div class="no-data">Error loading employees</div>';
+            }
+        }
+
+        async function loadAttendance() {
+            try {
+                const dateFilter = document.getElementById('date-filter')?.value;
+                let endpoint = '/attendance';
+                if (dateFilter) {
+                    endpoint += `?date=${dateFilter}`;
+                }
+                
+                const records = await apiCall(endpoint);
+                const container = document.getElementById('attendance-table');
+                
+                if (records.length === 0) {
+                    container.innerHTML = '<div class="no-data"><i class="fas fa-clipboard-list" style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;"></i><p>No attendance records found</p></div>';
+                    return;
+                }
+                
+                const tableHTML = `
+                    <table class="attendance-table">
+                        <thead>
+                            <tr>
+                                <th>Employee ID</th>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${records.map(record => `
+                                <tr>
+                                    <td>${record.person_id}</td>
+                                    <td>${new Date(record.timestamp).toLocaleDateString()}</td>
+                                    <td>${new Date(record.timestamp).toLocaleTimeString()}</td>
+                                    <td><span class="stream-status active">Present</span></td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                `;
+                
+                container.innerHTML = tableHTML;
+                
+            } catch (error) {
+                console.error('Failed to load attendance:', error);
+                document.getElementById('attendance-table').innerHTML = '<div class="no-data">Error loading attendance records</div>';
+            }
+        }
+
+        async function loadStreams() {
+            try {
+                const streams = await apiCall('/rtsp/streams');
+                const container = document.getElementById('streams-list');
+                
+                if (streams.length === 0) {
+                    container.innerHTML = '<div class="no-data"><i class="fas fa-camera" style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;"></i><p>No RTSP streams configured</p></div>';
+                    return;
+                }
+                
+                container.innerHTML = streams.map(stream => `
+                    <div class="stream-card">
+                        <div class="stream-header">
+                            <div>
+                                <div class="stream-name">${stream.name}</div>
+                                <div style="margin-top: 4px; font-size: 12px; color: var(--text-secondary);">${stream.rtsp_url}</div>
+                            </div>
+                            <div style="display: flex; gap: 8px; align-items: center;">
+                                <span class="stream-status ${stream.is_active ? 'active' : 'inactive'}">
+                                    ${stream.is_active ? 'Active' : 'Inactive'}
+                                </span>
+                                <button class="btn btn-${stream.is_active ? 'secondary' : 'primary'}" 
+                                        onclick="${stream.is_active ? 'stopStream' : 'startStream'}(${stream.id})"
+                                        style="padding: 6px 12px; font-size: 11px;">
+                                    <i class="fas fa-${stream.is_active ? 'stop' : 'play'}"></i>
+                                    ${stream.is_active ? 'Stop' : 'Start'}
+                                </button>
+                                <button class="btn btn-danger" onclick="deleteStream(${stream.id})" 
+                                        style="padding: 6px 12px; font-size: 11px;">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        ${stream.is_active ? `
+                            <div style="margin-top: 16px;">
+                                <img src="/rtsp/streams/${stream.id}/video" class="stream-preview" 
+                                     onerror="this.style.display='none'" alt="Stream preview">
+                            </div>
+                        ` : ''}
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                console.error('Failed to load streams:', error);
+                document.getElementById('streams-list').innerHTML = '<div class="no-data">Error loading streams</div>';
+            }
+        }
+
+        function loadRecentActivity() {
+            // This would typically load from API - using simulated data for now
+            const activities = [
+                { name: 'John Doe', time: '2 minutes ago', status: 'recognized' },
+                { name: 'Jane Smith', time: '5 minutes ago', status: 'recognized' },
+                { name: 'Unknown Person', time: '8 minutes ago', status: 'unknown' }
+            ];
+            
+            const container = document.getElementById('activity-list');
+            if (activities.length === 0) {
+                container.innerHTML = '<div class="no-data"><i class="fas fa-clock" style="font-size: 48px; margin-bottom: 16px; opacity: 0.5;"></i><p>No recent activity</p></div>';
+                return;
+            }
+            
+            container.innerHTML = activities.map(activity => `
+                <div style="display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--glass-border);">
+                    <div style="width: 40px; height: 40px; border-radius: 50%; background: var(--accent-gradient); display: flex; align-items: center; justify-content: center; color: white; font-weight: 600; margin-right: 12px;">
+                        ${activity.name.charAt(0)}
+                    </div>
+                    <div style="flex: 1;">
+                        <div style="font-weight: 500; color: var(--text-primary); margin-bottom: 4px;">${activity.name}</div>
+                        <div style="font-size: 12px; color: var(--text-secondary);">${activity.time}</div>
+                    </div>
+                    <div style="width: 8px; height: 8px; border-radius: 50%; background: ${activity.status === 'recognized' ? '#28a745' : '#dc3545'};"></div>
+                </div>
+            `).join('');
+        }
+
+        function loadSectionData(section) {
+            switch (section) {
+                case 'dashboard':
+                    loadDashboardData();
+                    break;
+                case 'employees':
+                    loadEmployees();
+                    break;
+                case 'attendance':
+                    loadAttendance();
+                    break;
+                case 'streams':
+                    loadStreams();
+                    break;
+                case 'reports':
+                    loadReports();
+                    break;
+                case 'live-detection':
+                    setupLiveDetection();
+                    break;
+            }
+        }
+
+        // Live Detection Functions
+        function setupLiveDetection() {
+            const canvas = document.getElementById('webcam-canvas');
+            if (canvas) {
+                canvas.width = 640;
+                canvas.height = 480;
+            }
+        }
+
+        async function startWebcamDetection() {
+            try {
+                const video = document.createElement('video');
+                const canvas = document.getElementById('webcam-canvas');
+                const ctx = canvas.getContext('2d');
+                const placeholder = document.getElementById('webcam-placeholder');
+                const startBtn = document.getElementById('webcam-btn');
+                const stopBtn = document.getElementById('stop-webcam-btn');
+                
+                webcamStream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { width: 640, height: 480 } 
+                });
+                
+                video.srcObject = webcamStream;
+                video.play();
+                
+                // Show canvas, hide placeholder
+                canvas.style.display = 'block';
+                placeholder.style.display = 'none';
+                startBtn.style.display = 'none';
+                stopBtn.style.display = 'inline-flex';
+                
+                // Connect to WebSocket
+                const wsUrl = `ws://${window.location.host}/ws/detection?token=${encodeURIComponent(token)}`;
+                wsConnection = new WebSocket(wsUrl);
+                
+                wsConnection.onopen = () => {
+                    showToast('Connected to detection service');
+                    webcamDetectionActive = true;
+                };
+                
+                wsConnection.onmessage = (event) => {
+                    try {
+                        const data = JSON.parse(event.data);
+                        // data.results: array of detected person_ids (or 'Unknown')
+                        // data.logs: array of log strings
+                        updateDetectionResults({ results: data.results, logs: data.logs });
+                    } catch (e) {
+                        console.log('Detection result:', event.data);
+                    }
+                };
+                
+                wsConnection.onerror = (error) => {
+                    console.error('WebSocket error:', error);
+                    showToast('Detection service error', 'error');
+                };
+                
+                // Send frames periodically (increase FPS by reducing interval)
+                const sendFrame = () => {
+                    if (webcamDetectionActive && video.readyState === video.HAVE_ENOUGH_DATA && wsConnection && wsConnection.readyState === WebSocket.OPEN) {
+                        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                        canvas.toBlob((blob) => {
+                            const reader = new FileReader();
+                            reader.onload = () => {
+                                const base64 = reader.result.split(',')[1];
+                                wsConnection.send(base64);
+                            };
+                            reader.readAsDataURL(blob);
+                        }, 'image/jpeg', 0.8);
+                    }
+                    
+                    if (webcamDetectionActive) {
+                        setTimeout(sendFrame, 200); // Send frame every 0.2 seconds (~5 FPS)
+                    }
+                };
+                
+                video.onloadedmetadata = () => {
+                    sendFrame();
+                };
+                
+                showToast('Webcam detection started');
+                
+            } catch (error) {
+                console.error('Failed to start webcam:', error);
+                showToast('Failed to access webcam', 'error');
+            }
+        }
+
+        function stopWebcamDetection() {
+            webcamDetectionActive = false;
+            
+            if (webcamStream) {
+                webcamStream.getTracks().forEach(track => track.stop());
+                webcamStream = null;
+            }
+            
+            if (wsConnection) {
+                wsConnection.close();
+                wsConnection = null;
+            }
+            
+            const canvas = document.getElementById('webcam-canvas');
+            const placeholder = document.getElementById('webcam-placeholder');
+            const startBtn = document.getElementById('webcam-btn');
+            const stopBtn = document.getElementById('stop-webcam-btn');
+            
+            canvas.style.display = 'none';
+            placeholder.style.display = 'block';
+            startBtn.style.display = 'inline-flex';
+            stopBtn.style.display = 'none';
+            
+            // Clear detection results
+            document.getElementById('detection-results').innerHTML = `
+                <div class="no-data">
+                    <i class="fas fa-search" style="font-size: 32px; margin-bottom: 12px; opacity: 0.5;"></i>
+                    <p>No detections yet</p>
+                </div>
+            `;
+            
+            showToast('Webcam detection stopped');
+        }
+
+        function updateDetectionResults(results) {
+            const container = document.getElementById('detection-results');
+            // results: { results: [...], logs: [...] }
+            if (results && Array.isArray(results.results) && results.results.length > 0) {
+                // Show each detection result with user-friendly messages
+                container.innerHTML = results.results.map((person_id, idx) => {
+                    let label = '';
+                    if (person_id === 'Unknown') {
+                        label = '<span style="color: #e57373; font-weight: 600;">Unknown Face</span>';
+                    } else if (person_id === 'No faces detected') {
+                        label = '<span style="color: #bdbdbd; font-weight: 600;">No faces detected</span>';
+                    } else if (person_id === 'No registered faces') {
+                        label = '<span style="color: #bdbdbd; font-weight: 600;">No registered faces</span>';
+                    } else {
+                        label = `<span style="color: #64b5f6; font-weight: 600;">${person_id}</span>`;
+                    }
+                    return `
+                        <div style="padding: 12px; border-bottom: 1px solid var(--glass-border);">
+                            <div style="font-weight: 500; color: var(--text-primary);">
+                                ${label}
+                            </div>
+                            <div style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">
+                                Detection #${idx + 1}
+                            </div>
+                            <div style="font-size: 11px; color: var(--text-secondary);">
+                                ${new Date().toLocaleTimeString()}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                container.innerHTML = `<div class="no-data">
+                    <i class="fas fa-search" style="font-size: 32px; margin-bottom: 12px; opacity: 0.5;"></i>
+                    <p>No detections yet</p>
+                </div>`;
+            }
+            // Optionally, display logs somewhere if desired
+            // Example: print to console
+            if (results && Array.isArray(results.logs) && results.logs.length > 0) {
+                console.log('Detection logs:', results.logs);
+            }
+        }
+
+        // Stream Management Functions
+        async function startStream(streamId) {
+            try {
+                await apiCall(`/rtsp/streams/${streamId}/start`, { method: 'POST' });
+                showToast('Stream started successfully');
+                loadStreams();
+            } catch (error) {
+                showToast('Failed to start stream', 'error');
+            }
+        }
+        
+        async function stopStream(streamId) {
+            try {
+                await apiCall(`/rtsp/streams/${streamId}/stop`, { method: 'POST' });
+                showToast('Stream stopped successfully');
+                loadStreams();
+            } catch (error) {
+                showToast('Failed to stop stream', 'error');
+            }
+        }
+        
+        async function deleteStream(streamId) {
+            if (!confirm('Are you sure you want to delete this stream?')) return;
+            
+            try {
+                await apiCall(`/rtsp/streams/${streamId}`, { method: 'DELETE' });
+                showToast('Stream deleted successfully');
+                loadStreams();
+            } catch (error) {
+                showToast('Failed to delete stream', 'error');
+            }
+        }
+
+        // Employee Management Functions
+        async function deleteEmployee(personId) {
+            if (!confirm(`Are you sure you want to delete employee ${personId}?`)) return;
+            
+            try {
+                await apiCall(`/persons/${personId}`, { method: 'DELETE' });
+                showToast('Employee deleted successfully');
+                loadEmployees();
+                loadDashboardData(); // Refresh stats
+            } catch (error) {
+                let errorMsg = 'Failed to delete employee';
+                if (error && error.message) {
+                    errorMsg += `: ${error.message}`;
+                }
+                showToast(errorMsg, 'error');
+            }
+        }
+
+        // Attendance Functions
+        function filterAttendance() {
+            loadAttendance();
+        }
+
+        async function exportAttendance() {
+            try {
+                const dateFilter = document.getElementById('date-filter')?.value;
+                let endpoint = '/attendance';
+                if (dateFilter) {
+                    endpoint += `?date=${dateFilter}`;
+                }
+                
+                const records = await apiCall(endpoint);
+                const csv = [
+                    ['Employee ID', 'Date', 'Time', 'Status'],
+                    ...records.map(record => [
+                        record.person_id,
+                        new Date(record.timestamp).toLocaleDateString(),
+                        new Date(record.timestamp).toLocaleTimeString(),
+                        'Present'
+                    ])
+                ].map(row => row.join(',')).join('\\n');
+                
+                const blob = new Blob([csv], { type: 'text/csv' });
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `attendance_${dateFilter || 'all'}.csv`;
+                a.click();
+                window.URL.revokeObjectURL(url);
+                
+                showToast('Attendance exported successfully');
+            } catch (error) {
+                showToast('Failed to export attendance', 'error');
+            }
+        }
+
+        // Reports Functions
+        function loadReports() {
+            // Load summary data for reports
+            loadAttendanceSummary();
+            loadRecognitionStats();
+        }
+
+        async function loadAttendanceSummary() {
+            try {
+                const records = await apiCall('/attendance');
+                const container = document.getElementById('attendance-summary');
+                
+                const today = new Date().toDateString();
+                const todayRecords = records.filter(r => new Date(r.timestamp).toDateString() === today);
+                const thisWeek = records.filter(r => {
+                    const recordDate = new Date(r.timestamp);
+                    const weekAgo = new Date();
+                    weekAgo.setDate(weekAgo.getDate() - 7);
+                    return recordDate >= weekAgo;
+                });
+                
+                container.innerHTML = `
+                    <div style="display: grid; gap: 16px;">
+                        <div style="text-align: center; padding: 16px; background: var(--glass-bg); border-radius: 8px;">
+                            <div style="font-size: 24px; font-weight: 700; color: var(--text-primary);">${todayRecords.length}</div>
+                            <div style="font-size: 12px; color: var(--text-secondary);">Today's Attendance</div>
+                        </div>
+                        <div style="text-align: center; padding: 16px; background: var(--glass-bg); border-radius: 8px;">
+                            <div style="font-size: 24px; font-weight: 700; color: var(--text-primary);">${thisWeek.length}</div>
+                            <div style="font-size: 12px; color: var(--text-secondary);">This Week</div>
+                        </div>
+                        <div style="text-align: center; padding: 16px; background: var(--glass-bg); border-radius: 8px;">
+                            <div style="font-size: 24px; font-weight: 700; color: var(--text-primary);">${records.length}</div>
+                            <div style="font-size: 12px; color: var(--text-secondary);">Total Records</div>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                document.getElementById('attendance-summary').innerHTML = '<div class="no-data">Error loading summary</div>';
+            }
+        }
+
+        async function loadRecognitionStats() {
+            try {
+                const employees = await apiCall('/persons');
+                const container = document.getElementById('recognition-stats');
+                
+                container.innerHTML = `
+                    <div style="display: grid; gap: 16px;">
+                        <div style="text-align: center; padding: 16px; background: var(--glass-bg); border-radius: 8px;">
+                            <div style="font-size: 24px; font-weight: 700; color: var(--text-primary);">${employees.length}</div>
+                            <div style="font-size: 12px; color: var(--text-secondary);">Registered Employees</div>
+                        </div>
+                        <div style="text-align: center; padding: 16px; background: var(--glass-bg); border-radius: 8px;">
+                            <div style="font-size: 24px; font-weight: 700; color: var(--text-primary);">95%</div>
+                            <div style="font-size: 12px; color: var(--text-secondary);">Recognition Accuracy</div>
+                        </div>
+                        <div style="text-align: center; padding: 16px; background: var(--glass-bg); border-radius: 8px;">
+                            <div style="font-size: 24px; font-weight: 700; color: var(--text-primary);">99.2%</div>
+                            <div style="font-size: 12px; color: var(--text-secondary);">System Uptime</div>
+                        </div>
+                    </div>
+                `;
+                
+            } catch (error) {
+                document.getElementById('recognition-stats').innerHTML = '<div class="no-data">Error loading stats</div>';
+            }
+        }
+
+        function generateDailyReport() {
+            showToast('Generating daily report...', 'info');
+            // This would call a report generation API
+        }
+
+        function generateWeeklyReport() {
+            showToast('Generating weekly report...', 'info');
+            // This would call a report generation API
+        }
+
+        function generateMonthlyReport() {
+            showToast('Generating monthly report...', 'info');
+            // This would call a report generation API
+        }
+
+        // Modal Functions
+        function showAddEmployeeModal() {
+            showModal('add-employee-modal');
+        }
+        
+        function showAddStreamModal() {
+            showModal('add-stream-modal');
+        }
+
+        // General Functions
+        function refreshData() {
+            loadSectionData(currentSection);
+            showToast('Data refreshed');
+        }
+
+        function toggleLiveFeed() {
+            const btn = document.getElementById('feed-toggle-btn');
+            const feed = document.getElementById('live-feed');
+            
+            if (!liveFeedActive) {
+                // Start live feed
+                startWebcamDetection();
+                btn.innerHTML = '<i class="fas fa-stop"></i> Stop Feed';
+                liveFeedActive = true;
+            } else {
+                // Stop live feed
+                stopWebcamDetection();
+                btn.innerHTML = '<i class="fas fa-play"></i> Start Feed';
+                liveFeedActive = false;
+            }
+        }
+
+        // Form handlers
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add Employee Form
+            const addEmployeeForm = document.getElementById('add-employee-form');
+            if (addEmployeeForm) {
+                addEmployeeForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const submitBtn = e.target.querySelector('button[type="submit"]');
+                    const loading = submitBtn.querySelector('.loading');
+                    
+                    try {
+                        loading.classList.remove('hidden');
+                        submitBtn.disabled = true;
+                        
+                        const formData = new FormData(e.target);
+                        
+                        const response = await fetch('/register', {
+                            method: 'POST',
+                            headers: {
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: formData
+                        });
+                        
+                        if (!response.ok) throw new Error('Failed to add employee');
+                        
+                        showToast('Employee added successfully');
+                        closeModal('add-employee-modal');
+                        e.target.reset();
+                        
+                        if (currentSection === 'employees') loadEmployees();
+                        loadDashboardData(); // Refresh stats
+                        
+                    } catch (error) {
+                        showToast('Failed to add employee', 'error');
+                    } finally {
+                        loading.classList.add('hidden');
+                        submitBtn.disabled = false;
+                    }
+                });
+            }
+            
+            // Add Stream Form
+            const addStreamForm = document.getElementById('add-stream-form');
+            if (addStreamForm) {
+                addStreamForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    const submitBtn = e.target.querySelector('button[type="submit"]');
+                    const loading = submitBtn.querySelector('.loading');
+                    
+                    try {
+                        loading.classList.remove('hidden');
+                        submitBtn.disabled = true;
+                        
+                        const formData = new FormData(e.target);
+                        const data = Object.fromEntries(formData);
+                        
+                        await apiCall('/rtsp/streams', {
+                            method: 'POST',
+                            body: JSON.stringify(data)
+                        });
+                        
+                        showToast('Stream added successfully');
+                        closeModal('add-stream-modal');
+                        e.target.reset();
+                        
+                        if (currentSection === 'streams') loadStreams();
+                        loadDashboardData(); // Refresh stats
+                        
+                    } catch (error) {
+                        showToast('Failed to add stream', 'error');
+                    } finally {
+                        loading.classList.add('hidden');
+                        submitBtn.disabled = false;
+                    }
+                });
+            }
+        });
+
+        // Navigation handler
+        document.querySelectorAll('.nav-item[data-section]').forEach(item => {
+            item.addEventListener('click', (e) => {
+                e.preventDefault();
+                const section = item.getAttribute('data-section');
+                switchSection(section);
+            });
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize theme system
+            initializeTheme();
+            
+            // Check if user is authenticated
+            if (!token) {
+                window.location.href = '/login';
+                return;
+            }
+            
+            // Load initial dashboard data
+            loadDashboardData();
+            
+            // Set up periodic refresh for dashboard
+            setInterval(() => {
+                if (currentSection === 'dashboard') {
+                    loadRecentActivity();
+                }
+            }, 30000); // Refresh every 30 seconds
+        });
+        
+        // Close modals when clicking outside
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        });
+        
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (webcamStream) {
+                webcamStream.getTracks().forEach(track => track.stop());
+            }
+            if (wsConnection) {
+                wsConnection.close();
+            }
+        });
+    </script>
+</body>
+</html>

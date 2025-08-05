@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RTSP Stream Player</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.4.10/hls.min.js"></script>
+    <style>
+      #videoPlayer {
+        width: 100%;
+        max-width: 800px;
+        height: 450px;
+        background: #000;
+        border-radius: 5px;
+        margin: 20px auto;
+        display: block;
+      }
+      .note {
+        background: #fff3cd;
+        border: 1px solid #ffeaa7;
+        color: #856404;
+        padding: 15px;
+        border-radius: 5px;
+        margin: 20px 0;
+      }
+      .note h3 {
+        margin-top: 0;
+        color: #856404;
+      }
+      code {
+        background: #f8f9fa;
+        padding: 2px 5px;
+        border-radius: 3px;
+        font-family: monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>RTSP Stream Player</h1>
+        <nav>
+          <a href="/">Dashboard</a>
+          <a href="/rtsp/manage">RTSP Streams</a>
+          <a href="/logout">Logout</a>
+        </nav>
+      </header>
+      
+      <main>
+        <div class="note">
+          <h3>Stream Playback</h3>
+          <p>This player supports HLS (.m3u8) streams. RTSP streams must be converted to HLS format for browser playback.</p>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <label for="streamSelect">Select Active Stream:</label>
+          <select id="streamSelect" style="width: 100%; padding: 10px; margin-bottom: 10px;">
+            <option value="">Select a stream</option>
+          </select>
+          
+          <label for="streamUrl">Or Enter Stream URL:</label>
+          <input
+            type="text"
+            id="streamUrl"
+            placeholder="Enter HLS (.m3u8) stream URL"
+            style="width: 100%; padding: 10px;"
+          />
+        </div>
+
+        <div style="margin-bottom: 20px;">
+          <button onclick="playStream()">Play Stream</button>
+          <button onclick="stopStream()" class="danger">Stop Stream</button>
+        </div>
+
+        <div id="status"></div>
+
+        <video id="videoPlayer" controls muted>
+          Your browser does not support the video tag.
+        </video>
+
+        <div class="note">
+          <h3>Convert RTSP to HLS with FFmpeg:</h3>
+          <code>ffmpeg -i rtsp://your-rtsp-url -c copy -f hls -hls_time 2 -hls_list_size 3 -hls_flags delete_segments output.m3u8</code>
+        </div>
+      </main>
+    </div>
+
+    <script>
+      const video = document.getElementById('videoPlayer');
+      const streamUrlInput = document.getElementById('streamUrl');
+      const streamSelect = document.getElementById('streamSelect');
+      const statusDiv = document.getElementById('status');
+      let hls = null;
+
+      function getCookie(name) {
+        const value = `; ${document.cookie}`;
+        const parts = value.split(`; ${name}=`);
+        if (parts.length === 2) return parts.pop().split(';').shift();
+        return null;
+      }
+
+      function updateStatus(message, className) {
+        statusDiv.textContent = message;
+        statusDiv.className = className || '';
+      }
+
+      async function loadStreams() {
+        try {
+          const response = await fetch('/streams', {
+            headers: { 'Authorization': `Bearer ${getCookie('token')}` }
+          });
+          if (!response.ok) {
+            if (response.status === 401) window.location.href = '/login';
+            throw new Error('Failed to fetch streams');
+          }
+          const streams = await response.json();
+          
+          streamSelect.innerHTML = '<option value="">Select a stream</option>';
+          streams.forEach(stream => {
+            if (stream.is_active) {
+              const option = document.createElement('option');
+              // This assumes HLS output is available at this path
+              option.value = `/static/stream/output_${stream.id}.m3u8`;
+              option.textContent = `${stream.name}`;
+              streamSelect.appendChild(option);
+            }
+          });
+        } catch (error) {
+          updateStatus('Error loading streams: ' + error.message, 'error');
+        }
+      }
+
+      streamSelect.addEventListener('change', () => {
+        streamUrlInput.value = streamSelect.value;
+      });
+
+      function loadStream(url) {
+        if (hls) {
+          hls.destroy();
+        }
+        
+        if (Hls.isSupported()) {
+          hls = new Hls();
+          hls.loadSource(url);
+          hls.attachMedia(video);
+          
+          hls.on(Hls.Events.MANIFEST_PARSED, () => {
+            updateStatus('Stream loaded successfully', 'success');
+          });
+          
+          hls.on(Hls.Events.ERROR, (event, data) => {
+            if (data.fatal) {
+              switch(data.type) {
+                case Hls.ErrorTypes.NETWORK_ERROR:
+                  updateStatus('Network error: ' + data.details, 'error');
+                  break;
+                case Hls.ErrorTypes.MEDIA_ERROR:
+                  updateStatus('Media error: ' + data.details, 'error');
+                  hls.recoverMediaError();
+                  break;
+                default:
+                  updateStatus('Fatal error: ' + data.details, 'error');
+                  hls.destroy();
+                  break;
+              }
+            }
+          });
+        } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
+          // For Safari
+          video.src = url;
+          updateStatus('Loading stream (native HLS)', 'success');
+        } else {
+          updateStatus('HLS is not supported in this browser', 'error');
+        }
+      }
+
+      function playStream() {
+        const url = streamUrlInput.value.trim();
+        if (!url) {
+          updateStatus('Please select or enter a stream URL', 'error');
+          return;
+        }
+        
+        updateStatus('Loading stream...', '');
+        loadStream(url);
+        video.play().catch(e => {
+          updateStatus('Failed to play: ' + e.message, 'error');
+        });
+      }
+
+      function stopStream() {
+        video.pause();
+        if (hls) {
+          hls.destroy();
+          hls = null;
+        }
+        video.src = '';
+        updateStatus('Stream stopped', '');
+      }
+
+      // Load streams on page load
+      loadStreams();
+    </script>
+  </body>
+</html>

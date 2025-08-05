@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Simple Authentication Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        button { padding: 10px 20px; margin: 5px; }
+        .result { margin: 10px 0; padding: 10px; border: 1px solid #ccc; }
+        .success { background: #d4edda; }
+        .error { background: #f8d7da; }
+    </style>
+</head>
+<body>
+    <h1>Authentication Test</h1>
+    
+    <div>
+        <button onclick="login()">Test Login</button>
+        <button onclick="testAPI()">Test API Call</button>
+        <button onclick="clearAuth()">Clear Auth</button>
+        <button onclick="checkStatus()">Check Status</button>
+    </div>
+    
+    <div id="results"></div>
+    
+    <script>
+        let token = null;
+        
+        function log(message, isError = false) {
+            const results = document.getElementById('results');
+            const div = document.createElement('div');
+            div.className = `result ${isError ? 'error' : 'success'}`;
+            div.innerHTML = `<strong>${new Date().toLocaleTimeString()}</strong>: ${message}`;
+            results.appendChild(div);
+            console.log(message);
+        }
+        
+        async function login() {
+            try {
+                log('Attempting login...');
+                
+                const response = await fetch('/token', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                    },
+                    body: 'username=admin&password=admin'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    token = data.access_token;
+                    
+                    // Store in multiple places
+                    localStorage.setItem('access_token', token);
+                    sessionStorage.setItem('access_token', token);
+                    
+                    // Try to set cookie
+                    document.cookie = `token=${token}; path=/`;
+                    document.cookie = `auth_token=${token}; path=/`;
+                    
+                    log(`Login successful! Token: ${token.substring(0, 50)}...`);
+                } else {
+                    const error = await response.json();
+                    log(`Login failed: ${error.detail}`, true);
+                }
+            } catch (error) {
+                log(`Login error: ${error.message}`, true);
+            }
+        }
+        
+        async function testAPI() {
+            if (!token) {
+                // Try to get token from storage
+                token = localStorage.getItem('access_token') || sessionStorage.getItem('access_token');
+                
+                if (!token) {
+                    log('No token available. Please login first.', true);
+                    return;
+                }
+            }
+            
+            try {
+                log('Testing API call...');
+                
+                const response = await fetch('/persons', {
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    log(`API call successful! Found ${data.length} persons.`);
+                } else {
+                    log(`API call failed: ${response.status} ${response.statusText}`, true);
+                }
+            } catch (error) {
+                log(`API error: ${error.message}`, true);
+            }
+        }
+        
+        function clearAuth() {
+            token = null;
+            localStorage.removeItem('access_token');
+            sessionStorage.removeItem('access_token');
+            document.cookie = 'token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+            document.cookie = 'auth_token=; path=/; expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+            log('Authentication cleared.');
+        }
+        
+        function checkStatus() {
+            log('=== AUTHENTICATION STATUS ===');
+            log(`Memory token: ${token ? 'YES' : 'NO'}`);
+            log(`localStorage: ${localStorage.getItem('access_token') ? 'YES' : 'NO'}`);
+            log(`sessionStorage: ${sessionStorage.getItem('access_token') ? 'YES' : 'NO'}`);
+            log(`Cookies: ${document.cookie}`);
+            log('=== END STATUS ===');
+        }
+        
+        // Check initial status
+        window.addEventListener('load', () => {
+            checkStatus();
+        });
+    </script>
+</body>
+</html>
